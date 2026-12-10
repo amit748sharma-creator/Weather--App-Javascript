@@ -1,0 +1,32 @@
+{
+  // SCIENTIFIC WORLD — Cloudflare Worker + Static Assets + D1 (all on the free plan)
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "scientific-world",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": true,
+  "observability": { "enabled": true },
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    // The Worker runs first for page navigations (to inject SEO meta tags), API calls,
+    // affiliate redirects, sitemap and robots. Built files under /assets are served
+    // directly by Cloudflare and do not count against the Worker request quota.
+    "run_worker_first": ["/*", "!/assets/*", "!/favicon.svg", "!/logo.svg", "!/og-image.png", "!/placeholders/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "scientific_world",
+      // Replace with the id printed by `npx wrangler d1 create scientific_world`
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "SITE_NAME": "SCIENTIFIC WORLD"
+  }
+}
