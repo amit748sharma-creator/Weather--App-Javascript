@@ -8,6 +8,8 @@ export const SECURITY_HEADERS: Record<string, string> = {
   'X-Frame-Options': 'DENY',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), interest-cohort=()',
   'Cross-Origin-Opener-Policy': 'same-origin',
+  // Browsers ignore HSTS on plain-http localhost, so this is safe for local dev.
+  'Strict-Transport-Security': 'max-age=31536000',
 };
 
 export const CSP =

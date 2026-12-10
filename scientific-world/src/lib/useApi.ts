@@ -5,7 +5,7 @@ const cache = new Map<string, { at: number; data: unknown }>();
 const TTL = 60_000;
 
 /** Fetches JSON with a small in-memory cache, abort-on-unmount and reload(). */
-export function useApi<T>(path: string | null) {
+export function useApi<T>(path: string | null, opts: { keepPrevious?: boolean } = {}) {
   const cached = path ? cache.get(path) : undefined;
   const [state, setState] = useState<{ data: T | null; error: ApiError | null; loading: boolean; key: string | null }>({
     data: cached && Date.now() - cached.at < TTL ? (cached.data as T) : null, error: null, loading: !!path && !cached, key: path,
@@ -14,7 +14,9 @@ export function useApi<T>(path: string | null) {
 
   if (state.key !== path) {
     const c = path ? cache.get(path) : undefined;
-    setState({ data: c && Date.now() - c.at < TTL ? (c.data as T) : null, error: null, loading: !!path && !c, key: path });
+    const fresh = c && Date.now() - c.at < TTL ? (c.data as T) : null;
+    // keepPrevious: show the last result (dimmed) while the next one loads, e.g. when filters change.
+    setState({ data: fresh ?? (opts.keepPrevious ? state.data : null), error: null, loading: !!path && !fresh, key: path });
   }
 
   useEffect(() => {

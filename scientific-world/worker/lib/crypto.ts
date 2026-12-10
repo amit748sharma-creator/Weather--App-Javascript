@@ -1,8 +1,13 @@
 // Password hashing: PBKDF2-HMAC-SHA256 via WebCrypto (native in Workers).
-// Workers cap PBKDF2 at 100,000 iterations, which we use. Format:
-//   pbkdf2_sha256$<iterations>$<salt b64>$<hash b64>
+// Format: pbkdf2_sha256$<iterations>$<salt b64>$<hash b64>
+// Iterations are stored with each hash, so they can be raised later without breaking logins.
+// Default 25,000 (~5 ms CPU): the Workers FREE plan allows only 10 ms CPU per request, and
+// 100,000 iterations (~20 ms) can make logins fail there with error 1102. Workers caps PBKDF2
+// at 100,000. Combined with a 12+ character password and login rate limiting this is a
+// reasonable free-tier trade-off; on the paid plan you may raise it (see README).
 const enc = new TextEncoder();
-export const PBKDF2_ITERATIONS = 100_000;
+export const PBKDF2_ITERATIONS = 25_000;
+export const PBKDF2_MAX_ITERATIONS = 100_000;
 
 const b64 = (buf: ArrayBuffer | Uint8Array) => {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
@@ -28,7 +33,7 @@ export async function verifyPassword(password: string, stored: string): Promise<
   const parts = stored.split('$');
   if (parts.length !== 4 || parts[0] !== 'pbkdf2_sha256') return false;
   const iterations = Number(parts[1]);
-  if (!Number.isInteger(iterations) || iterations < 10_000 || iterations > PBKDF2_ITERATIONS) return false;
+  if (!Number.isInteger(iterations) || iterations < 10_000 || iterations > PBKDF2_MAX_ITERATIONS) return false;
   const expected = unb64(parts[3]);
   const actual = await derive(password, unb64(parts[2]), iterations);
   return timingSafeEqual(actual, expected);

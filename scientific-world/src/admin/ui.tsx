@@ -60,7 +60,7 @@ export function Checkbox({ label, checked, onChange, name }: { label: string; ch
 
 export function AdminCard({ title, children, actions }: { title?: string; children: ReactNode; actions?: ReactNode }) {
   return (
-    <section className="card p-4 sm:p-6">
+    <section className="card min-w-0 p-4 sm:p-6">
       {(title || actions) && <div className="mb-4 flex flex-wrap items-center justify-between gap-2">{title && <h2 className="font-sans text-lg font-semibold text-slate-900">{title}</h2>}{actions}</div>}
       {children}
     </section>

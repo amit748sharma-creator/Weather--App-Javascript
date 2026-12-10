@@ -43,7 +43,9 @@ if (!password) {
 }
 if (!password || password.length < 12) { console.error('Password must be at least 12 characters.'); process.exit(1); }
 
-const ITER = 100000; // Cloudflare Workers' PBKDF2 maximum
+// 25,000 keeps login under the Workers FREE plan's 10 ms CPU limit. Max allowed by Workers: 100,000.
+const ITER = Number(arg('iterations') || 25000);
+if (!Number.isInteger(ITER) || ITER < 10000 || ITER > 100000) { console.error('--iterations must be between 10000 and 100000'); process.exit(1); }
 const salt = randomBytes(16);
 const hash = pbkdf2Sync(password, salt, ITER, 32, 'sha256');
 const stored = `pbkdf2_sha256$${ITER}$${salt.toString('base64')}$${hash.toString('base64')}`;

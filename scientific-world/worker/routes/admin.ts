@@ -14,7 +14,7 @@ const LOGIN_MAX_FAILS_IP = 5;
 const LOGIN_MAX_FAILS_EMAIL = 10;
 const LOGIN_WINDOW_MIN = 15;
 // Dummy hash so unknown emails take the same time as wrong passwords.
-const DUMMY_HASH = 'pbkdf2_sha256$100000$c2NpZW50aWZpY3dvcmxkIQ==$9bD9V0yQm2vYbN2x8b8C1Cq9lNnRj4mI3Hc6l7c3p3A=';
+const DUMMY_HASH = 'pbkdf2_sha256$25000$c2NpZW50aWZpY3dvcmxkIQ==$9bD9V0yQm2vYbN2x8b8C1Cq9lNnRj4mI3Hc6l7c3p3A=';
 
 export async function handleAdminApi(req: Request, env: Env, url: URL, parts: string[]): Promise<Response> {
   const [resource, id, sub] = parts; // after /api/admin/

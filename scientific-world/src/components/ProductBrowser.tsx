@@ -22,7 +22,7 @@ export function ProductBrowser({ category, subcategory, flag, defaultSort = 'new
   const brands = get('brand').split(',').filter(Boolean);
   const merchants = get('merchant').split(',').filter(Boolean);
   const path = `/api/products${qs({ q: get('q'), category, subcategory, flag, brand: get('brand'), merchant: get('merchant'), min: get('min'), max: get('max'), sort, page, limit: 24, facets: 1 })}`;
-  const { data, error, loading, reload } = useApi<Paged<ProductSummary> & { facets: ProductFacets }>(path);
+  const { data, error, loading, reload } = useApi<Paged<ProductSummary> & { facets: ProductFacets }>(path, { keepPrevious: true });
 
   const update = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams(sp);

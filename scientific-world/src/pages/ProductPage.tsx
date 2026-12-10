@@ -107,16 +107,16 @@ export default function ProductPage() {
           <div className="mt-5 rounded-2xl border border-slate-200 bg-white p-5">
             <Price price={p.price_paise} original={p.original_price_paise} verifiedAt={p.price_verified_at} size="lg" />
             {avail && <p className={`mt-2 text-sm font-medium ${avail[1]}`}>{avail[0]}{p.price_verified_at ? ` (${formatDate(p.price_verified_at)})` : ''}</p>}
-            <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <div className="mt-4 flex flex-wrap gap-2">
               {p.has_affiliate_url ? (
-                <a href={`/go/${p.slug}`} target="_blank" rel="sponsored nofollow noopener" className="btn-primary flex-1 py-3 text-base">
+                <a href={`/go/${p.slug}`} target="_blank" rel="sponsored nofollow noopener" className="btn-primary w-full py-3 text-base">
                   Check latest price{p.merchant ? ` on ${p.merchant}` : ''} <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 </a>
-              ) : <p className="flex-1 rounded-xl bg-slate-50 p-3 text-sm text-slate-600">A buying link is not available for this product yet.</p>}
-              <button type="button" onClick={() => wishlist.toggle(p.id)} aria-pressed={inWl} className="btn-outline">
+              ) : <p className="w-full rounded-xl bg-slate-50 p-3 text-sm text-slate-600">A buying link is not available for this product yet.</p>}
+              <button type="button" onClick={() => wishlist.toggle(p.id)} aria-pressed={inWl} className="btn-outline flex-1">
                 <Heart className={`h-4 w-4 ${inWl ? 'fill-rose-500 text-rose-500' : ''}`} aria-hidden="true" /> {inWl ? 'Saved' : 'Save'}
               </button>
-              <button type="button" aria-pressed={inCmp} className="btn-outline" onClick={() => { if (!compare.toggle(p.id)) setCmpMsg('You can compare up to 4 products. Remove one first.'); else setCmpMsg(''); }}>
+              <button type="button" aria-pressed={inCmp} className="btn-outline flex-1" onClick={() => { if (!compare.toggle(p.id)) setCmpMsg('You can compare up to 4 products. Remove one first.'); else setCmpMsg(''); }}>
                 <GitCompareArrows className="h-4 w-4" aria-hidden="true" /> {inCmp ? 'In comparison' : 'Compare'}
               </button>
             </div>
