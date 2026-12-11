@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import type { Category } from '../../shared/types';
 import { useApi } from '../lib/useApi';
 import { useMeta } from '../lib/meta';
-import { CategoryIcon } from '../lib/icons';
+import { CategoryArt } from '../components/CategoryArt';
 import { Breadcrumbs, ErrorState, PageHeader } from '../components/ui';
 
 export default function Categories() {
@@ -20,9 +20,7 @@ export default function Categories() {
           {data?.map((c) => (
             <section key={c.id} className="card p-5 sm:p-6" aria-labelledby={`cat-${c.id}`}>
               <div className="flex items-start gap-4">
-                {c.image_url
-                  ? <img src={c.image_url} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" loading="lazy" />
-                  : <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-neutral-100 text-neutral-900"><CategoryIcon name={c.icon} className="h-6 w-6" /></span>}
+                <Link to={`/categories/${c.slug}`} className="group w-24 shrink-0 sm:w-28" tabIndex={-1} aria-hidden="true"><CategoryArt slug={c.slug} icon={c.icon} imageUrl={c.image_url} /></Link>
                 <div className="min-w-0 flex-1">
                   <h2 id={`cat-${c.id}`} className="text-xl font-semibold"><Link to={`/categories/${c.slug}`} className="hover:text-electric-700">{c.name}</Link></h2>
                   <p className="mt-1 text-sm text-slate-600">{c.description}</p>

@@ -5,7 +5,7 @@ import type { Category, HomeSectionData } from '../../shared/types';
 import { useApi } from '../lib/useApi';
 import { useMeta } from '../lib/meta';
 import { useSettings } from '../lib/settings';
-import { CategoryIcon } from '../lib/icons';
+import { CategoryArt } from '../components/CategoryArt';
 import { ProductGrid } from '../components/ProductCard';
 import { ArticleCard } from '../components/ArticleCard';
 import { ErrorState, GridSkeleton, SectionHeader } from '../components/ui';
@@ -53,9 +53,9 @@ function Categories({ cats }: { cats: Category[] }) {
         <SectionHeader title="Shop by category" subtitle={`${cats.length} departments, ${cats.reduce((a, c) => a + (c.product_count ?? 0), 0)} products listed`} link="/categories" linkLabel="All categories" />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {cats.map((c) => (
-            <Link key={c.id} to={`/categories/${c.slug}`} className="group flex flex-col gap-3 rounded-2xl border border-neutral-200 bg-neutral-50 p-4 transition hover:border-neutral-900 hover:bg-white sm:p-5">
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-white text-neutral-900 shadow-sm transition group-hover:text-electric-600"><CategoryIcon name={c.icon} className="h-[22px] w-[22px]" /></span>
-              <span className="text-sm font-semibold leading-snug text-neutral-900 sm:text-[15px]">{c.name}</span>
+            <Link key={c.id} to={`/categories/${c.slug}`} className="group flex flex-col gap-3 rounded-2xl border border-neutral-200 bg-white p-2.5 transition hover:border-neutral-900 sm:p-3">
+              <CategoryArt slug={c.slug} icon={c.icon} imageUrl={c.image_url} />
+              <span className="px-1 pb-1 text-sm font-semibold leading-snug text-neutral-900 sm:text-[15px]">{c.name}</span>
             </Link>
           ))}
         </div>
