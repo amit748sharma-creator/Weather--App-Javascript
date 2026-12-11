@@ -1,6 +1,7 @@
 import { Link } from 'react-router';
 import { LogoMark } from './Logo';
 import { useSettings } from '../lib/settings';
+import { SocialLinks } from './SocialLinks';
 
 const COLS = [
   { title: 'Explore', links: [['Categories', '/categories'], ['All products', '/products'], ['Best deals', '/deals'], ['Trending', '/trending'], ['Latest', '/latest'], ['Editor’s choice', '/editors-choice']] },
@@ -10,7 +11,6 @@ const COLS = [
 
 export function Footer() {
   const s = useSettings();
-  const socials = Object.entries(s.social_links || {}).filter(([, u]) => typeof u === 'string' && u.startsWith('https://'));
   return (
     <footer className="border-t border-ink-800 bg-ink-950 text-slate-300">
       <div className="container-sw grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
@@ -20,13 +20,7 @@ export function Footer() {
             <span className="font-display font-bold tracking-[0.08em]">SCIENTIFIC WORLD</span>
           </Link>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-slate-400">{s.footer_text || 'Science, technology and smart products, explored and compared for India.'}</p>
-          {socials.length > 0 && (
-            <ul className="mt-4 flex flex-wrap gap-2">
-              {socials.map(([name, url]) => (
-                <li key={name}><a href={url} target="_blank" rel="noopener noreferrer me" className="chip border-ink-700 py-1.5 capitalize text-slate-300 hover:border-cyan-glow hover:text-white">{name}</a></li>
-              ))}
-            </ul>
-          )}
+          <SocialLinks className="mt-4" />
         </div>
         {COLS.map((c) => (
           <div key={c.title}>

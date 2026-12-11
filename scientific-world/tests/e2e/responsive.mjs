@@ -53,6 +53,11 @@ console.log('Interactions (mobile 375px)');
   await page.goto(BASE + '/', { waitUntil: 'networkidle' });
   await page.getByRole('button', { name: 'Open menu' }).click();
   check(await page.getByRole('dialog', { name: 'Menu' }).isVisible(), 'mobile menu opens');
+  // Regression: the panel must fill the screen height, with the first links visible without scrolling.
+  const menuBox = await page.locator('#mobile-menu > div').boundingBox();
+  check(menuBox && menuBox.height >= 600, `mobile menu panel is full height (got ${menuBox && Math.round(menuBox.height)}px)`);
+  const shown = await page.locator('#mobile-menu nav a').evaluateAll((as) => as.slice(0, 8).every((a) => { const r = a.getBoundingClientRect(); return r.height > 0 && r.bottom <= innerHeight; }));
+  check(shown, 'first 8 mobile menu links are visible without scrolling');
   await page.getByRole('dialog', { name: 'Menu' }).getByRole('link', { name: 'Categories' }).click();
   await page.waitForURL('**/categories');
   await page.waitForSelector('h1:has-text("All categories")');

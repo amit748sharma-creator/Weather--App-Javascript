@@ -1,7 +1,9 @@
 import { Link, NavLink, useLocation, useNavigate } from 'react-router';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { GitCompareArrows, Heart, Menu, Search, X } from 'lucide-react';
 import { Logo } from './Logo';
+import { SocialLinks } from './SocialLinks';
 import { useIds } from '../lib/store';
 import { useSettings } from '../lib/settings';
 
@@ -75,7 +77,8 @@ export function Header() {
             className="h-12 w-full rounded-xl border border-ink-700 bg-ink-850 px-4 text-base text-white placeholder:text-slate-500 focus:border-cyan-glow focus:outline-none" />
         </form>
       )}
-      {open && (
+      {/* Rendered into <body>: the header's backdrop-blur would otherwise trap this fixed panel inside the 64px header. */}
+      {open && createPortal(
         <div id="mobile-menu" role="dialog" aria-modal="true" aria-label="Menu" className="fixed inset-0 z-50 lg:hidden">
           <button type="button" className="absolute inset-0 bg-black/60" aria-label="Close menu" onClick={() => setOpen(false)} />
           <div className="absolute inset-y-0 right-0 flex w-[min(320px,88vw)] flex-col overflow-y-auto border-l border-ink-800 bg-ink-950 p-5">
@@ -89,8 +92,10 @@ export function Header() {
                 <NavLink key={n.to} to={n.to} end={n.to === '/'} className={({ isActive }) => `rounded-xl px-4 py-3 text-base font-medium ${isActive ? 'bg-ink-850 text-cyan-glow' : 'text-slate-200 hover:bg-ink-850'}`}>{n.label}</NavLink>
               ))}
             </nav>
+            <SocialLinks className="mt-6 border-t border-ink-800 pt-5" />
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </header>
   );
