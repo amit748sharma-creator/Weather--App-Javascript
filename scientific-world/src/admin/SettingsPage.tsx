@@ -5,7 +5,7 @@ import { api, ApiError } from '../lib/api';
 import { useApi, clearApiCache } from '../lib/useApi';
 import { AdminCard, AdminHeader, Checkbox, Select, TextArea, TextInput, useToast } from './ui';
 
-const SOCIALS = ['youtube', 'instagram', 'threads', 'x', 'facebook', 'telegram'];
+const SOCIALS = ['youtube', 'instagram', 'threads', 'x', 'facebook', 'linkedin', 'telegram'];
 
 export default function SettingsPage() {
   const { data } = useApi<Record<string, string>>('/api/admin/settings');
@@ -76,7 +76,7 @@ export default function SettingsPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             {t('contact_email', 'Public contact email', undefined, 'email')}{t('contact_phone', 'Public phone (optional)')}
             <div className="sm:col-span-2">{a('contact_address', 'Address (optional)', undefined, 2)}</div>
-            {SOCIALS.map((k) => <TextInput key={k} label={`${k === 'x' ? 'X (Twitter)' : k[0].toUpperCase() + k.slice(1)} URL`} name={`so-${k}`} type="url" placeholder="https://…" value={social[k] ?? ''} onChange={(e) => setSocial((s) => ({ ...s, [k]: e.target.value }))} />)}
+            {SOCIALS.map((k) => <TextInput key={k} label={`${k === 'x' ? 'X (Twitter)' : k === 'linkedin' ? 'LinkedIn' : k === 'youtube' ? 'YouTube' : k[0].toUpperCase() + k.slice(1)} URL`} name={`so-${k}`} type="url" placeholder="https://…" value={social[k] ?? ''} onChange={(e) => setSocial((s) => ({ ...s, [k]: e.target.value }))} />)}
             {errors.social_links && <p className="text-sm text-red-700 sm:col-span-2">{errors.social_links}</p>}
             <div className="sm:col-span-2">{t('newsletter_url', 'Newsletter sign-up link (optional)', 'If you use a free newsletter service, paste its public sign-up page link (https://). The homepage newsletter section only appears when this is set.', 'url')}</div>
           </div>
