@@ -15,6 +15,12 @@ npm run admin:create -- --email you@yourmail.com --name "Your Name" --remote
 
 Sign in at `/admin/login`. Change your password later in **Settings → Change password**.
 
+**Recovery codes (forgot password).** In **Settings → Recovery codes**, enter your current password and
+press **Make recovery codes**. You get 10 one-time codes, shown once: save them in your password manager or
+on paper. If you forget your password, open `/admin/login`, tap **Forgot password?**, and enter your email,
+one unused code and a new password. That signs out every session. Making new codes cancels the old ones.
+Anyone with a code and your email can change the password, so keep them private.
+
 ## 2. Join affiliate programs first
 
 Apply yourself — approval is never automatic, and some programs reject new sites or close accounts

@@ -3,6 +3,7 @@ import { HttpError, json, readBodyText, readJson } from '../lib/http';
 import { Validator, checkAffiliateUrl, likeEscape } from '../lib/validate';
 import { assertSameOrigin, countRecent, createSession, getSession, ipKey, recordEvent, requireAdmin, sessionCookie, type AdminSession } from '../lib/auth';
 import { hashPassword, sha256Hex, verifyPassword } from '../lib/crypto';
+import { generateRecoveryCodes, normalizeRecoveryCode } from '../lib/recovery';
 import { parseCsvObjects, toCsv } from '../lib/csv';
 import { type Row, toAdminArticle, toAdminProduct, toNetwork, articlePath } from '../lib/mappers';
 import { listCategoryTree } from './public';
@@ -22,6 +23,7 @@ export async function handleAdminApi(req: Request, env: Env, url: URL, parts: st
 
   // ---------------- auth (no session required)
   if (resource === 'login' && m === 'POST') return login(req, env);
+  if (resource === 'recover' && m === 'POST') return recoverWithCode(req, env);
   if (resource === 'logout' && m === 'POST') {
     assertSameOrigin(req);
     const s = await getSession(req, env);
@@ -38,6 +40,10 @@ export async function handleAdminApi(req: Request, env: Env, url: URL, parts: st
 
   switch (resource) {
     case 'change-password': if (m === 'POST') return changePassword(req, env, session); break;
+    case 'recovery-codes':
+      if (m === 'GET') return recoveryCodeStatus(env, session);
+      if (m === 'POST') return regenerateRecoveryCodes(req, env, session);
+      break;
     case 'stats': if (m === 'GET') return stats(env); break;
     case 'products': return productsApi(req, env, url, id, sub);
     case 'categories': return categoriesApi(req, env, id, sub);
@@ -90,6 +96,69 @@ async function changePassword(req: Request, env: Env, s: AdminSession): Promise<
     env.DB.prepare('DELETE FROM sessions WHERE admin_id = ? AND id != ?').bind(s.adminId, s.sessionId),
   ]);
   return json({ ok: true });
+}
+
+const RECOVER_MAX_FAILS_IP = 5;
+const RECOVER_MAX_FAILS_EMAIL = 10;
+
+/** Forgot password: email + one unused recovery code + new password. */
+async function recoverWithCode(req: Request, env: Env): Promise<Response> {
+  assertSameOrigin(req);
+  const v = new Validator(await readJson(req));
+  const email = v.email('email', { required: true });
+  const code = normalizeRecoveryCode(v.str('code', { required: true, max: 64 }));
+  const next = v.str('new_password', { required: true, min: 12, max: 200 });
+  v.assert();
+  const ipK = await ipKey(req, env, 'recover-ip');
+  const emailK = 'recover-email:' + (await sha256Hex(email)).slice(0, 32);
+  const [ipFails, emailFails] = await Promise.all([countRecent(env, ipK, LOGIN_WINDOW_MIN), countRecent(env, emailK, LOGIN_WINDOW_MIN)]);
+  if (ipFails >= RECOVER_MAX_FAILS_IP || emailFails >= RECOVER_MAX_FAILS_EMAIL) {
+    throw new HttpError(429, `Too many failed attempts. Please wait ${LOGIN_WINDOW_MIN} minutes and try again.`);
+  }
+  const codeHash = await sha256Hex('recovery|' + code);
+  const row = await env.DB.prepare(
+    `SELECT r.id AS code_id, a.id AS admin_id FROM admin_recovery_codes r JOIN admins a ON a.id = r.admin_id
+     WHERE a.email = ? AND r.code_hash = ? AND r.used_at IS NULL`,
+  ).bind(email, codeHash).first<Row>();
+  if (!row) {
+    await Promise.all([recordEvent(env, ipK), recordEvent(env, emailK)]);
+    throw new HttpError(401, 'Email or recovery code is incorrect, or the code was already used');
+  }
+  const hash = await hashPassword(next);
+  // Mark the code used only if still unused, so two parallel requests cannot both succeed.
+  // The batch runs as one transaction; the password changes only if this request is the one that used the code.
+  const stamp = now();
+  const [used] = await env.DB.batch([
+    env.DB.prepare('UPDATE admin_recovery_codes SET used_at = ? WHERE id = ? AND used_at IS NULL').bind(stamp, row.code_id),
+    env.DB.prepare('UPDATE admins SET password_hash = ? WHERE id = ? AND (SELECT used_at FROM admin_recovery_codes WHERE id = ?) = ?').bind(hash, row.admin_id, row.code_id, stamp),
+    env.DB.prepare('DELETE FROM sessions WHERE admin_id = ?').bind(row.admin_id),
+  ]);
+  if (!used.meta.changes) throw new HttpError(401, 'Email or recovery code is incorrect, or the code was already used');
+  const left = await env.DB.prepare('SELECT COUNT(*) AS n FROM admin_recovery_codes WHERE admin_id = ? AND used_at IS NULL').bind(row.admin_id).first<{ n: number }>();
+  return json({ ok: true, codes_left: left?.n ?? 0 });
+}
+
+async function recoveryCodeStatus(env: Env, s: AdminSession): Promise<Response> {
+  const r = await env.DB.prepare(
+    'SELECT COUNT(*) AS total, SUM(CASE WHEN used_at IS NULL THEN 1 ELSE 0 END) AS unused, MAX(created_at) AS created_at FROM admin_recovery_codes WHERE admin_id = ?',
+  ).bind(s.adminId).first<Row>();
+  return json({ total: r?.total ?? 0, unused: r?.unused ?? 0, created_at: r?.created_at ?? null });
+}
+
+/** Replaces all recovery codes. Needs the current password; the plain codes are returned once. */
+async function regenerateRecoveryCodes(req: Request, env: Env, s: AdminSession): Promise<Response> {
+  const v = new Validator(await readJson(req));
+  const current = v.str('current_password', { required: true, max: 200 });
+  v.assert();
+  const row = await env.DB.prepare('SELECT password_hash FROM admins WHERE id = ?').bind(s.adminId).first<Row>();
+  if (!row || !(await verifyPassword(current, row.password_hash))) throw new HttpError(422, 'Current password is incorrect', { current_password: 'Incorrect password' });
+  const codes = generateRecoveryCodes();
+  const hashes = await Promise.all(codes.map((c) => sha256Hex('recovery|' + normalizeRecoveryCode(c))));
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM admin_recovery_codes WHERE admin_id = ?').bind(s.adminId),
+    ...hashes.map((h) => env.DB.prepare('INSERT INTO admin_recovery_codes (admin_id, code_hash) VALUES (?, ?)').bind(s.adminId, h)),
+  ]);
+  return json({ codes });
 }
 
 // ============================================================== dashboard

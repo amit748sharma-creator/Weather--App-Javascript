@@ -1,5 +1,5 @@
-import { useState, type FormEvent } from 'react';
-import { ArrowDown, ArrowUp } from 'lucide-react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { ArrowDown, ArrowUp, Copy } from 'lucide-react';
 import type { HomeSectionConfig } from '../../shared/types';
 import { api, ApiError } from '../lib/api';
 import { useApi, clearApiCache } from '../lib/useApi';
@@ -89,6 +89,7 @@ export default function SettingsPage() {
           </div>
         </AdminCard>
         <ChangePassword />
+        <RecoveryCodes />
       </div>
     </form>
   );
@@ -113,6 +114,60 @@ function ChangePassword() {
       </div>
       {err && <p className="mt-2 text-sm text-red-700">{err}</p>}
       <button type="button" className="btn-outline mt-4" onClick={submit} disabled={!cur || !next}>Change password</button>
+    </AdminCard>
+  );
+}
+
+function RecoveryCodes() {
+  const toast = useToast();
+  const [status, setStatus] = useState<{ total: number; unused: number; created_at: string | null } | null>(null);
+  const [cur, setCur] = useState('');
+  const [codes, setCodes] = useState<string[] | null>(null);
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(() => { api<{ total: number; unused: number; created_at: string | null }>('/api/admin/recovery-codes').then(setStatus, () => setStatus(null)); }, []);
+  useEffect(load, [load]);
+  const generate = async () => {
+    setErr(''); setBusy(true);
+    try {
+      const r = await api<{ codes: string[] }>('/api/admin/recovery-codes', { method: 'POST', body: { current_password: cur } });
+      setCodes(r.codes); setCur(''); load();
+    } catch (e) { setErr(e instanceof ApiError ? Object.values(e.details ?? {})[0] ?? e.message : 'Failed'); }
+    finally { setBusy(false); }
+  };
+  const copy = async () => {
+    if (!codes) return;
+    try { await navigator.clipboard.writeText(codes.join('\n')); toast('ok', 'Codes copied'); } catch { toast('error', 'Could not copy. Select and copy them by hand.'); }
+  };
+  return (
+    <AdminCard title="Recovery codes (forgot password)">
+      <p className="text-sm text-slate-600">
+        If you forget your password, use one of these codes on the login page (<b>Forgot password?</b>) to set a new one. Each code works once.
+        Save them somewhere safe, such as your phone&apos;s password manager or a written note. Anyone with a code and your email can change your password.
+      </p>
+      {status && (
+        <p className="mt-3 text-sm font-medium text-neutral-900">
+          {status.total === 0 ? 'You have no recovery codes yet.' : `${status.unused} of ${status.total} codes unused.`}
+        </p>
+      )}
+      {codes ? (
+        <div className="mt-4 rounded-xl border border-amber-300 bg-amber-50 p-4">
+          <p className="text-sm font-semibold text-amber-900">Save these now. They will not be shown again, and your old codes no longer work.</p>
+          <ul className="mt-3 grid grid-cols-2 gap-2 font-mono text-sm tracking-wider text-neutral-900">
+            {codes.map((c) => <li key={c} className="rounded-lg bg-white px-2 py-1.5 text-center">{c}</li>)}
+          </ul>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" className="btn-outline" onClick={copy}><Copy className="h-4 w-4" /> Copy codes</button>
+            <button type="button" className="btn-outline" onClick={() => setCodes(null)}>I have saved them</button>
+          </div>
+        </div>
+      ) : (
+        <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
+          <TextInput label="Current password" name="rc-cp" type="password" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} hint="Needed to make new codes." />
+          <button type="button" className="btn-outline" onClick={generate} disabled={!cur || busy}>{busy ? 'Making codes…' : status?.total ? 'Make new codes' : 'Make recovery codes'}</button>
+        </div>
+      )}
+      {err && <p className="mt-2 text-sm text-red-700">{err}</p>}
     </AdminCard>
   );
 }
