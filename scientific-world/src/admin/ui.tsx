@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useState, type ReactNode, type InputHTMLAttributes, type TextareaHTMLAttributes, type SelectHTMLAttributes } from 'react';
 import { CheckCircle2, AlertTriangle, X } from 'lucide-react';
+import { PasswordInput } from '../components/PasswordInput';
 
 // ---------- toasts
 type Toast = { id: number; kind: 'ok' | 'error'; text: string };
@@ -43,6 +44,9 @@ export function Field({ label, error, hint, children, id }: { label: string; err
 type Common = { label: string; name: string; error?: string; hint?: ReactNode };
 export function TextInput({ label, name, error, hint, ...rest }: Common & InputHTMLAttributes<HTMLInputElement>) {
   return <Field label={label} error={error} hint={hint} id={`f-${name}`}><input id={`f-${name}`} name={name} className="input" aria-invalid={!!error} {...rest} /></Field>;
+}
+export function PasswordField({ label, name, error, hint, ...rest }: Common & Omit<InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+  return <Field label={label} error={error} hint={hint} id={`f-${name}`}><PasswordInput id={`f-${name}`} name={name} aria-invalid={!!error} {...rest} /></Field>;
 }
 export function TextArea({ label, name, error, hint, ...rest }: Common & TextareaHTMLAttributes<HTMLTextAreaElement>) {
   return <Field label={label} error={error} hint={hint} id={`f-${name}`}><textarea id={`f-${name}`} name={name} className="input min-h-24 font-[inherit]" aria-invalid={!!error} {...rest} /></Field>;

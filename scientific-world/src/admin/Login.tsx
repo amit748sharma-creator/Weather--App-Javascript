@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { ArrowLeft, KeyRound, Lock } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
 import { LogoMark } from '../components/Logo';
+import { PasswordInput } from '../components/PasswordInput';
 import { useAuth } from './AdminApp';
 
 export default function Login() {
@@ -55,7 +56,7 @@ export default function Login() {
             {notice && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
             {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
             <div><label htmlFor="email" className="label">Email</label><input id="email" name="email" type="email" required autoComplete="username" className="input" /></div>
-            <div><label htmlFor="password" className="label">Password</label><input id="password" name="password" type="password" required autoComplete="current-password" className="input" /></div>
+            <div><label htmlFor="password" className="label">Password</label><PasswordInput id="password" name="password" required autoComplete="current-password" /></div>
             <button type="submit" disabled={busy} className="btn-primary w-full"><Lock className="h-4 w-4" /> {busy ? 'Signing in…' : 'Sign in'}</button>
             <button type="button" onClick={() => switchTo('recover')} className="block w-full text-center text-sm font-medium text-electric-700 hover:underline">Forgot password?</button>
           </form>
@@ -68,8 +69,8 @@ export default function Login() {
               <input id="r-code" name="code" required autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false} placeholder="XXXX-XXXX-XXXX" className="input font-mono tracking-wider" />
               <p className="mt-1 text-xs text-slate-500">Each code works once.</p>
             </div>
-            <div><label htmlFor="r-np" className="label">New password</label><input id="r-np" name="new_password" type="password" required minLength={12} autoComplete="new-password" className="input" /><p className="mt-1 text-xs text-slate-500">At least 12 characters.</p></div>
-            <div><label htmlFor="r-np2" className="label">Repeat new password</label><input id="r-np2" name="new_password2" type="password" required minLength={12} autoComplete="new-password" className="input" /></div>
+            <div><label htmlFor="r-np" className="label">New password</label><PasswordInput id="r-np" name="new_password" required minLength={12} autoComplete="new-password" /><p className="mt-1 text-xs text-slate-500">At least 12 characters.</p></div>
+            <div><label htmlFor="r-np2" className="label">Repeat new password</label><PasswordInput id="r-np2" name="new_password2" required minLength={12} autoComplete="new-password" /></div>
             <button type="submit" disabled={busy} className="btn-primary w-full"><KeyRound className="h-4 w-4" /> {busy ? 'Saving…' : 'Set new password'}</button>
             <p className="text-xs text-slate-500">No recovery codes? The site owner can reset the password with the <code>npm run admin:create</code> command (see ADMIN_GUIDE.md).</p>
             <button type="button" onClick={() => switchTo('login')} className="mx-auto flex items-center gap-1 text-sm font-medium text-electric-700 hover:underline"><ArrowLeft className="h-4 w-4" /> Back to sign in</button>

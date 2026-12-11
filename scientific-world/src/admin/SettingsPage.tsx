@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Copy } from 'lucide-react';
 import type { HomeSectionConfig } from '../../shared/types';
 import { api, ApiError } from '../lib/api';
 import { useApi, clearApiCache } from '../lib/useApi';
-import { AdminCard, AdminHeader, Checkbox, Select, TextArea, TextInput, useToast } from './ui';
+import { AdminCard, AdminHeader, Checkbox, PasswordField, Select, TextArea, TextInput, useToast } from './ui';
 
 const SOCIALS = ['youtube', 'instagram', 'threads', 'x', 'facebook', 'linkedin', 'telegram'];
 
@@ -102,15 +102,15 @@ function ChangePassword() {
   const submit = async () => {
     setErr('');
     if (next !== again) { setErr('New passwords do not match'); return; }
-    try { await api('/api/admin/change-password', { method: 'POST', body: { current_password: cur, new_password: next } }); toast('ok', 'Password changed. Other sessions were signed out.'); setCur(''); setNext(''); setAgain(''); }
+    try { await api('/api/admin/change-password', { method: 'POST', body: { current_password: cur, new_password: next } }); toast('ok', 'Password changed. Use the new password next time you sign in, and update it in your password manager.'); setCur(''); setNext(''); setAgain(''); }
     catch (e) { setErr(e instanceof ApiError ? Object.values(e.details ?? {})[0] ?? e.message : 'Failed'); }
   };
   return (
     <AdminCard title="Change password">
-      <div className="grid gap-4 sm:grid-cols-3">
-        <TextInput label="Current password" name="cp" type="password" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} />
-        <TextInput label="New password" name="np" type="password" autoComplete="new-password" minLength={12} value={next} onChange={(e) => setNext(e.target.value)} hint="At least 12 characters." />
-        <TextInput label="Repeat new password" name="np2" type="password" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} />
+      <div className="grid gap-4 sm:grid-cols-3" onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (cur && next) submit(); } }}>
+        <PasswordField label="Current password" name="cp" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} />
+        <PasswordField label="New password" name="np" autoComplete="new-password" minLength={12} value={next} onChange={(e) => setNext(e.target.value)} hint="At least 12 characters. Tap the eye to check what you typed." />
+        <PasswordField label="Repeat new password" name="np2" autoComplete="new-password" value={again} onChange={(e) => setAgain(e.target.value)} />
       </div>
       {err && <p className="mt-2 text-sm text-red-700">{err}</p>}
       <button type="button" className="btn-outline mt-4" onClick={submit} disabled={!cur || !next}>Change password</button>
@@ -162,8 +162,8 @@ function RecoveryCodes() {
           </div>
         </div>
       ) : (
-        <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end">
-          <TextInput label="Current password" name="rc-cp" type="password" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} hint="Needed to make new codes." />
+        <div className="mt-4 grid gap-4 sm:grid-cols-[1fr_auto] sm:items-end" onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); if (cur && !busy) generate(); } }}>
+          <PasswordField label="Current password" name="rc-cp" autoComplete="current-password" value={cur} onChange={(e) => setCur(e.target.value)} hint="Needed to make new codes." />
           <button type="button" className="btn-outline" onClick={generate} disabled={!cur || busy}>{busy ? 'Making codes…' : status?.total ? 'Make new codes' : 'Make recovery codes'}</button>
         </div>
       )}
