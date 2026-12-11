@@ -15,7 +15,7 @@
     // The Worker runs first for page navigations (to inject SEO meta tags), API calls,
     // affiliate redirects, sitemap and robots. Built files under /assets are served
     // directly by Cloudflare and do not count against the Worker request quota.
-    "run_worker_first": ["/*", "!/assets/*", "!/favicon.svg", "!/logo.svg", "!/og-image.png", "!/placeholders/*", "!/brand/*"]
+    "run_worker_first": ["/*", "!/assets/*", "!/favicon.svg", "!/logo.svg", "!/og-image.png", "!/placeholders/*", "!/brand/*", "!/media/*"]
   },
   "d1_databases": [
     {
