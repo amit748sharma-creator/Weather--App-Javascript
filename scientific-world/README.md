@@ -50,16 +50,16 @@ All URLs are clean and work on refresh (the Worker serves the SPA shell with cor
 |---|---|
 | Home | `/` |
 | All categories | `/categories` |
-| Category / subcategory | `/category/:slug`, `/category/:slug/:sub` |
+| Category / subcategory | `/categories/:slug`, `/categories/:slug/:sub` |
 | All products | `/products` |
-| Product details | `/product/:slug` |
+| Product details | `/products/:slug` |
 | Compare (up to 4) | `/compare` |
 | Deals, Trending, Latest, Editor's Choice | `/deals`, `/trending`, `/latest`, `/editors-choice` |
 | Buying guides, Reviews, Blog | `/guides`, `/reviews`, `/blog` (+ `/guides/:slug` etc.) |
 | Search | `/search?q=` |
 | Wishlist | `/wishlist` (stored in the visitor's browser) |
 | About, Contact | `/about`, `/contact` |
-| Privacy, Terms, Affiliate disclosure, Disclaimer | `/privacy`, `/terms`, `/affiliate-disclosure`, `/disclaimer` |
+| Privacy, Terms, Affiliate disclosure, Disclaimer | `/privacy-policy`, `/terms`, `/affiliate-disclosure`, `/disclaimer` |
 | Affiliate redirect | `/go/:product-slug` |
 | Admin | `/admin/login`, `/admin`, `/admin/products`, `/admin/products/new`, `/admin/categories`, `/admin/articles`, `/admin/affiliate-networks`, `/admin/click-analytics`, `/admin/settings`, `/admin/contact-submissions` |
 
