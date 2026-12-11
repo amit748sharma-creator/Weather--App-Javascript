@@ -22,7 +22,7 @@
       "binding": "DB",
       "database_name": "scientific_world",
       // Replace with the id printed by `npx wrangler d1 create scientific_world`
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "26a8ecf9-b9a4-491f-9041-f708add30d5a",
       "migrations_dir": "migrations"
     }
   ],
