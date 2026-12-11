@@ -763,8 +763,11 @@ async function settingsApi(req: Request, env: Env): Promise<Response> {
       } else if (key === 'contact_email') {
         val = v.email(key);
       } else if (key === 'google_site_verification') {
-        val = v.str(key, { max: 120 });
-        if (val && !/^[A-Za-z0-9_-]+$/.test(val)) v.fail(key, 'Paste only the content value of the verification meta tag');
+        // Accept either the bare code or the whole <meta name="google-site-verification" content="..."> tag.
+        val = v.str(key, { max: 400 });
+        const fromTag = val.match(/content\s*=\s*["']([^"']+)["']/i);
+        if (fromTag) val = fromTag[1].trim();
+        if (val && (val.length > 120 || !/^[A-Za-z0-9_-]+$/.test(val))) v.fail(key, 'Paste the verification meta tag from Google Search Console (or just its content value)');
       } else {
         val = v.str(key, { max: key === 'about_text' || key === 'affiliate_disclosure' ? 10000 : 1000 });
       }

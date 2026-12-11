@@ -46,7 +46,7 @@ export default function SettingsPage() {
             {t('site_url', 'Website address', 'e.g. https://scientific-world.yourname.workers.dev — used for canonical URLs and the sitemap. Leave empty to detect automatically.', 'url')}
             {t('logo_url', 'Custom logo URL', 'Optional square image. Leave empty to use the built-in atom logo.')}
             {t('default_og_image', 'Default social share image', 'Shown when pages are shared on WhatsApp, X, etc. (1200×630 recommended).')}
-            {t('google_site_verification', 'Google Search Console verification code', 'Paste only the content="…" value from the HTML-tag verification method.')}
+            {t('google_site_verification', 'Google Search Console verification code', 'Paste the whole meta tag from the HTML-tag verification method (or just its content value).')}
           </div>
         </AdminCard>
         <AdminCard title="Homepage hero">
