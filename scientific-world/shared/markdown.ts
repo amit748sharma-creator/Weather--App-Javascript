@@ -42,8 +42,23 @@ export function renderMarkdown(md: string): string {
   const flushQuote = () => { if (quote.length) { out.push(`<blockquote>${renderMarkdown(quote.join('\n'))}</blockquote>`); quote = []; } };
   const flushAll = () => { flushPara(); flushList(); flushQuote(); };
 
-  for (const raw of lines) {
-    const line = raw.trimEnd();
+  const cells = (row: string) => row.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+  const isDivider = (row: string) => /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/.test(row);
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i].trimEnd();
+    // Pipe tables: a header row, a divider row (| --- | --- |), then body rows.
+    if (line.includes('|') && i + 1 < lines.length && isDivider(lines[i + 1])) {
+      flushAll();
+      const head = cells(line);
+      const body: string[][] = [];
+      i += 2;
+      while (i < lines.length && lines[i].includes('|') && lines[i].trim()) { body.push(cells(lines[i])); i++; }
+      i--;
+      const td = (tag: string, c: string) => `<${tag}>${inline(c)}</${tag}>`;
+      out.push(`<div class="table-wrap"><table><thead><tr>${head.map((c) => td('th', c)).join('')}</tr></thead><tbody>${body.map((r) => `<tr>${head.map((_, k) => td('td', r[k] ?? '')).join('')}</tr>`).join('')}</tbody></table></div>`);
+      continue;
+    }
     if (/^>\s?/.test(line)) { flushPara(); flushList(); quote.push(line.replace(/^>\s?/, '')); continue; }
     flushQuote();
     if (!line.trim()) { flushPara(); flushList(); continue; }

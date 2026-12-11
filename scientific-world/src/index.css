@@ -55,4 +55,8 @@
   .prose-sw img { @apply my-6 rounded-xl; }
   .prose-sw code { @apply rounded bg-slate-100 px-1.5 py-0.5 text-sm; }
   .prose-sw hr { @apply my-8 border-slate-200; }
+  .prose-sw .table-wrap { @apply my-6 overflow-x-auto rounded-xl border border-neutral-200; }
+  .prose-sw table { @apply w-full border-collapse text-left text-sm; }
+  .prose-sw th { @apply bg-neutral-50 px-2.5 py-2.5 font-semibold text-neutral-900 sm:px-3; }
+  .prose-sw td { @apply border-t border-neutral-200 px-2.5 py-2.5 align-top sm:px-3; }
 }

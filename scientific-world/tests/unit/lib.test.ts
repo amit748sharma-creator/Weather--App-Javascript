@@ -120,3 +120,17 @@ describe('format', () => {
     expect(slugify('Rubik’s Cubes & Puzzles!')).toBe('rubiks-cubes-and-puzzles');
   });
 });
+
+describe('markdown tables', () => {
+  it('renders a pipe table with escaped cells', () => {
+    const html = renderMarkdown('Intro\n\n| | A | B |\n|---|---|---|\n| Mute | Yes | <b>x</b> |\n| Gain | **No** |\n\nAfter');
+    expect(html).toContain('<table>');
+    expect(html).toContain('<th>A</th>');
+    expect(html).toContain('<td>Mute</td><td>Yes</td><td>&lt;b&gt;x&lt;/b&gt;</td>');
+    expect(html).toContain('<td>Gain</td><td><strong>No</strong></td><td></td>');
+    expect(html).toContain('<p>After</p>');
+  });
+  it('leaves a lone pipe in normal text alone', () => {
+    expect(renderMarkdown('a | b')).toBe('<p>a | b</p>');
+  });
+});
