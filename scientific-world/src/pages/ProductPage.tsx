@@ -109,7 +109,7 @@ export default function ProductPage() {
             {avail && <p className={`mt-2 text-sm font-medium ${avail[1]}`}>{avail[0]}{p.price_verified_at ? ` (${formatDate(p.price_verified_at)})` : ''}</p>}
             <div className="mt-4 flex flex-wrap gap-2">
               {p.has_affiliate_url ? (
-                <a href={`/go/${p.slug}`} target="_blank" rel="sponsored nofollow noopener" className="btn-primary w-full py-3 text-base">
+                <a href={`/go/${p.slug}`} target="_blank" rel="sponsored nofollow noopener" className="btn-primary w-full py-3 text-center text-base leading-snug">
                   Check latest price{p.merchant ? ` on ${p.merchant}` : ''} <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 </a>
               ) : <p className="w-full rounded-xl bg-slate-50 p-3 text-sm text-slate-600">A buying link is not available for this product yet.</p>}

@@ -41,7 +41,7 @@ export function Header() {
     if (term) nav(`/search?q=${encodeURIComponent(term)}`);
   };
 
-  const iconBtn = 'relative grid h-11 w-11 place-items-center rounded-xl border border-ink-800 bg-ink-850 text-slate-300 transition hover:border-cyan-glow hover:text-white';
+  const iconBtn = 'relative grid h-11 w-11 place-items-center rounded-xl border border-ink-800 bg-ink-850 text-neutral-300 transition hover:border-neutral-500 hover:text-white';
   const badge = (n: number) => n > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-cyan-glow px-1 text-[11px] font-bold text-ink-950">{n}</span>;
 
   return (
@@ -60,7 +60,7 @@ export function Header() {
           <div className="relative">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
             <input id="hdr-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products…"
-              className="h-11 w-56 rounded-xl border border-ink-800 bg-ink-850 pl-9 pr-3 text-sm text-white placeholder:text-slate-500 focus:border-cyan-glow focus:outline-none xl:w-64" />
+              className="h-11 w-56 rounded-xl border border-ink-800 bg-ink-850 pl-9 pr-3 text-sm text-white placeholder:text-neutral-500 focus:border-neutral-500 focus:outline-none xl:w-64" />
           </div>
         </form>
         <div className="flex items-center gap-1.5">
@@ -74,7 +74,7 @@ export function Header() {
         <form onSubmit={submit} role="search" className="container-sw pb-3 md:hidden">
           <label htmlFor="m-search" className="sr-only">Search products</label>
           <input ref={inputRef} id="m-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products, brands, categories…"
-            className="h-12 w-full rounded-xl border border-ink-700 bg-ink-850 px-4 text-base text-white placeholder:text-slate-500 focus:border-cyan-glow focus:outline-none" />
+            className="h-12 w-full rounded-xl border border-ink-700 bg-ink-850 px-4 text-base text-white placeholder:text-neutral-500 focus:border-neutral-500 focus:outline-none" />
         </form>
       )}
       {/* Rendered into <body>: the header's backdrop-blur would otherwise trap this fixed panel inside the 64px header. */}

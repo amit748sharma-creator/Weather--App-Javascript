@@ -21,37 +21,24 @@ function Hero() {
   const last = title.split(' ').pop();
   const rest = title.slice(0, title.length - (last?.length ?? 0));
   return (
-    <section className="relative overflow-hidden bg-ink-950 text-white">
-      <svg className="pointer-events-none absolute -right-24 top-1/2 hidden h-[520px] w-[520px] -translate-y-1/2 opacity-90 lg:block xl:right-0" viewBox="0 0 360 360" fill="none" aria-hidden="true">
-        <circle cx="180" cy="180" r="170" stroke="#1E293B" strokeDasharray="3 7" />
-        <circle cx="180" cy="180" r="120" stroke="#1E293B" />
-        <g className="origin-center animate-[spin_60s_linear_infinite]" style={{ transformOrigin: '180px 180px' }}>
-          <ellipse cx="180" cy="180" rx="150" ry="58" stroke="#3B82F6" strokeWidth="2.5" />
-          <ellipse cx="180" cy="180" rx="150" ry="58" stroke="#22D3EE" strokeWidth="2.5" transform="rotate(60 180 180)" />
-          <ellipse cx="180" cy="180" rx="150" ry="58" stroke="#60A5FA" strokeWidth="2.5" transform="rotate(120 180 180)" />
-          <circle cx="330" cy="180" r="8" fill="#3B82F6" />
-          <circle cx="105" cy="50" r="7" fill="#22D3EE" />
-        </g>
-        <circle cx="180" cy="180" r="26" fill="#22D3EE" />
-        <circle cx="180" cy="180" r="40" stroke="#22D3EE" strokeOpacity=".35" />
-      </svg>
-      <div className="container-sw relative py-14 sm:py-20 lg:py-24">
+    <section className="border-b border-neutral-200 bg-white">
+      <div className="container-sw py-12 sm:py-16 lg:py-20">
         <div className="max-w-2xl">
-          <span className="chip border-cyan-900 bg-cyan-950/40 px-3 py-1.5 font-semibold tracking-[0.12em] text-cyan-glow">PRODUCT DISCOVERY FOR INDIA</span>
-          <h1 className="mt-5 text-[34px] font-bold leading-[1.05] sm:text-5xl lg:text-[58px]">{rest}<span className="text-cyan-glow">{last}</span></h1>
-          <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">{s.hero_subtitle || 'Gadgets, AI tools, science kits and creator gear — handpicked, compared honestly, with prices in ₹.'}</p>
+          <span className="chip border-neutral-200 bg-neutral-50 px-3 py-1.5 font-semibold tracking-[0.12em] text-neutral-600">PRODUCT DISCOVERY FOR INDIA</span>
+          <h1 className="mt-5 text-[36px] font-semibold leading-[1.05] text-neutral-950 sm:text-5xl lg:text-[60px]">{rest}<span className="text-electric-600">{last}</span></h1>
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-neutral-600 sm:text-lg">{s.hero_subtitle || 'Gadgets, AI tools, science kits and creator gear — handpicked, compared honestly, with prices in ₹.'}</p>
           <form onSubmit={submit} role="search" className="mt-7 flex max-w-xl flex-col gap-2 sm:flex-row">
             <label htmlFor="hero-q" className="sr-only">Search products</label>
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-400" aria-hidden="true" />
               <input id="hero-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search telescopes, microphones, AI tools…"
-                className="h-[52px] w-full rounded-xl border border-ink-700 bg-ink-850 pl-12 pr-4 text-base text-white placeholder:text-slate-500 focus:border-cyan-glow focus:outline-none" />
+                className="h-[52px] w-full rounded-xl border border-neutral-300 bg-white pl-12 pr-4 text-base text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none" />
             </div>
-            <button type="submit" className="btn h-[52px] bg-electric-500 px-6 text-base text-white hover:bg-electric-600">Search</button>
+            <button type="submit" className="btn h-[52px] bg-neutral-950 px-6 text-base text-white hover:bg-neutral-800">Search</button>
           </form>
           <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-            <span className="text-slate-400">Popular:</span>
-            {POPULAR.map(([l, to]) => <Link key={to} to={to} className="chip border-ink-800 px-3 py-1.5 text-[13px] text-slate-300 hover:border-cyan-glow hover:text-white">{l}</Link>)}
+            <span className="text-neutral-500">Popular:</span>
+            {POPULAR.map(([l, to]) => <Link key={to} to={to} className="chip border-neutral-200 bg-neutral-50 px-3 py-1.5 text-[13px] text-neutral-700 hover:border-neutral-900 hover:text-neutral-950">{l}</Link>)}
           </div>
         </div>
       </div>
@@ -61,14 +48,14 @@ function Hero() {
 
 function Categories({ cats }: { cats: Category[] }) {
   return (
-    <section className="border-t border-ink-800 bg-ink-900">
+    <section className="bg-white">
       <div className="container-sw py-12 sm:py-14">
-        <SectionHeader dark title="Shop by category" subtitle={`${cats.length} departments, ${cats.reduce((a, c) => a + (c.product_count ?? 0), 0)} products listed`} link="/categories" linkLabel="All categories" />
+        <SectionHeader title="Shop by category" subtitle={`${cats.length} departments, ${cats.reduce((a, c) => a + (c.product_count ?? 0), 0)} products listed`} link="/categories" linkLabel="All categories" />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
           {cats.map((c) => (
-            <Link key={c.id} to={`/categories/${c.slug}`} className="group flex flex-col gap-3 rounded-2xl border border-ink-800 bg-ink-850 p-4 transition hover:border-cyan-glow hover:bg-[#16213A] sm:p-5">
-              <span className="grid h-11 w-11 place-items-center rounded-xl bg-blue-950 text-electric-400 transition group-hover:text-cyan-glow"><CategoryIcon name={c.icon} className="h-[22px] w-[22px]" /></span>
-              <span className="text-sm font-semibold leading-snug text-white sm:text-[15px]">{c.name}</span>
+            <Link key={c.id} to={`/categories/${c.slug}`} className="group flex flex-col gap-3 rounded-2xl border border-neutral-200 bg-neutral-50 p-4 transition hover:border-neutral-900 hover:bg-white sm:p-5">
+              <span className="grid h-11 w-11 place-items-center rounded-xl bg-white text-neutral-900 shadow-sm transition group-hover:text-electric-600"><CategoryIcon name={c.icon} className="h-[22px] w-[22px]" /></span>
+              <span className="text-sm font-semibold leading-snug text-neutral-900 sm:text-[15px]">{c.name}</span>
             </Link>
           ))}
         </div>
@@ -143,7 +130,7 @@ export default function Home() {
       {s.newsletter_url && (
         <section className="container-sw pt-14">
           <div className="flex flex-col items-start gap-4 rounded-3xl bg-ink-950 p-7 text-white sm:flex-row sm:items-center sm:p-10">
-            <div className="flex-1"><h2 className="text-2xl font-semibold">Get new picks and guides by email</h2><p className="mt-1 text-slate-400">No spam. Unsubscribe any time.</p></div>
+            <div className="flex-1"><h2 className="text-2xl font-semibold">Get new picks and guides by email</h2><p className="mt-1 text-neutral-400">No spam. Unsubscribe any time.</p></div>
             <a href={s.newsletter_url} target="_blank" rel="noopener noreferrer" className="btn-cyan">Subscribe</a>
           </div>
         </section>

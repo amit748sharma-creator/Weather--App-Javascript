@@ -29,7 +29,7 @@ export default function Articles({ type }: { type: keyof typeof CFG }) {
             <div className="flex gap-2 pb-1">
               {[{ slug: '', name: 'All' }, ...cats].map((c) => (
                 <button key={c.slug} type="button" onClick={() => setSp(c.slug ? { category: c.slug } : {})} aria-pressed={category === c.slug}
-                  className={`chip min-h-9 shrink-0 ${category === c.slug ? 'border-electric-500 bg-electric-700 text-white' : 'border-slate-300 bg-white text-slate-700 hover:border-electric-500'}`}>{c.name}</button>
+                  className={`chip min-h-9 shrink-0 ${category === c.slug ? 'border-neutral-950 bg-neutral-950 text-white' : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-900'}`}>{c.name}</button>
               ))}
             </div>
           </div>

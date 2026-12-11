@@ -12,7 +12,7 @@ export function ArticleCard({ a }: { a: ArticleSummary }) {
       <Link to={articleHref(a)} tabIndex={-1} aria-hidden="true">
         {a.cover_image_url
           ? <img src={a.cover_image_url} alt={a.cover_image_alt} loading="lazy" className="aspect-[16/9] w-full object-cover" />
-          : <div className="grid aspect-[16/9] place-items-center bg-ink-900 text-cyan-glow"><BookOpen className="h-10 w-10" /></div>}
+          : <div className="grid aspect-[16/9] place-items-center bg-neutral-100 text-neutral-400"><BookOpen className="h-10 w-10" /></div>}
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-5">
         <p className="text-xs font-semibold uppercase tracking-wider text-electric-700">{a.category_name || (a.type === 'guide' ? 'Buying guide' : a.type === 'review' ? 'Review' : 'Article')}</p>

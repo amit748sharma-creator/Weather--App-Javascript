@@ -16,8 +16,8 @@ export function Footer() {
       <div className="container-sw grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr_1fr]">
         <div>
           <Link to="/" className="inline-flex items-center gap-2.5 text-white" aria-label="Scientific World home">
-            {s.logo_url ? <img src={s.logo_url} alt="" className="h-8 w-8 rounded-lg" /> : <LogoMark size={32} />}
-            <span className="font-display font-bold tracking-[0.08em]">SCIENTIFIC WORLD</span>
+            {s.logo_url ? <img src={s.logo_url} alt="" className="h-9 w-9 rounded-full object-cover" /> : <LogoMark size={36} />}
+            <span className="font-display text-lg font-semibold uppercase tracking-[0.06em]">Scientific World</span>
           </Link>
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-slate-400">{s.footer_text || 'Science, technology and smart products, explored and compared for India.'}</p>
           <SocialLinks className="mt-4" />

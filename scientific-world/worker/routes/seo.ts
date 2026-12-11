@@ -118,7 +118,7 @@ async function resolveMeta(env: Env, path: string, origin: string, s: Record<str
           '@context': 'https://schema.org', '@type': 'Article', headline: r.title, description: r.excerpt || undefined,
           image: r.cover_image_url || undefined, datePublished: r.published_at || undefined, dateModified: r.updated_at,
           author: { '@type': r.author && r.author !== site ? 'Person' : 'Organization', name: r.author || site },
-          publisher: { '@type': 'Organization', name: site, logo: { '@type': 'ImageObject', url: origin + '/logo.svg' } },
+          publisher: { '@type': 'Organization', name: site, logo: { '@type': 'ImageObject', url: origin + '/brand/logo-256.webp' } },
           mainEntityOfPage: origin + p,
         },
         breadcrumb(origin, [['Home', '/'], [section, `/${m[1]}`], [r.title, p]]),
@@ -156,7 +156,7 @@ export async function renderPage(req: Request, env: Env): Promise<Response> {
   const canonical = meta.canonicalPath ? (meta.canonicalPath.startsWith('http') ? meta.canonicalPath : origin + meta.canonicalPath) : '';
 
   const org = {
-    '@context': 'https://schema.org', '@type': 'Organization', name: site, url: origin, logo: origin + '/logo.svg',
+    '@context': 'https://schema.org', '@type': 'Organization', name: site, url: origin, logo: origin + '/brand/logo-256.webp',
     sameAs: Object.values(JSON.parse(settings.social_links || '{}') as Record<string, string>).filter((u) => /^https:\/\//.test(u)),
   };
   const tags = [

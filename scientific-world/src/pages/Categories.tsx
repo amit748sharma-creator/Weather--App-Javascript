@@ -22,7 +22,7 @@ export default function Categories() {
               <div className="flex items-start gap-4">
                 {c.image_url
                   ? <img src={c.image_url} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover" loading="lazy" />
-                  : <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-ink-950 text-cyan-glow"><CategoryIcon name={c.icon} className="h-6 w-6" /></span>}
+                  : <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-neutral-100 text-neutral-900"><CategoryIcon name={c.icon} className="h-6 w-6" /></span>}
                 <div className="min-w-0 flex-1">
                   <h2 id={`cat-${c.id}`} className="text-xl font-semibold"><Link to={`/categories/${c.slug}`} className="hover:text-electric-700">{c.name}</Link></h2>
                   <p className="mt-1 text-sm text-slate-600">{c.description}</p>
@@ -31,7 +31,7 @@ export default function Categories() {
               </div>
               <ul className="mt-4 flex flex-wrap gap-1.5">
                 {c.subcategories.map((s) => (
-                  <li key={s.id}><Link to={`/categories/${c.slug}/${s.slug}`} className="chip min-h-8 border-slate-200 bg-slate-50 text-slate-700 hover:border-electric-500 hover:text-electric-700">{s.name}</Link></li>
+                  <li key={s.id}><Link to={`/categories/${c.slug}/${s.slug}`} className="chip min-h-8 border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-neutral-900 hover:text-neutral-950">{s.name}</Link></li>
                 ))}
               </ul>
             </section>

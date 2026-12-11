@@ -6,12 +6,12 @@ import { formatPaise, discountPercent, formatDate } from '../../shared/format';
 export function Breadcrumbs({ items }: { items: { label: string; to?: string }[] }) {
   return (
     <nav aria-label="Breadcrumb" className="mb-4 overflow-x-auto">
-      <ol className="flex min-w-0 items-center gap-1 whitespace-nowrap text-sm text-slate-500">
-        <li><Link to="/" className="flex items-center hover:text-electric-700" aria-label="Home"><Home className="h-4 w-4" /></Link></li>
+      <ol className="flex min-w-0 items-center gap-1 whitespace-nowrap text-sm text-neutral-500">
+        <li className="shrink-0"><Link to="/" className="flex items-center hover:text-neutral-950" aria-label="Home"><Home className="h-4 w-4" /></Link></li>
         {items.map((it, i) => (
-          <li key={i} className="flex min-w-0 items-center gap-1">
+          <li key={i} className={`flex items-center gap-1 ${it.to ? 'shrink-0' : 'min-w-0'}`}>
             <ChevronRight className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-            {it.to ? <Link to={it.to} className="hover:text-electric-700">{it.label}</Link> : <span aria-current="page" className="truncate font-medium text-slate-700">{it.label}</span>}
+            {it.to ? <Link to={it.to} className="hover:text-neutral-950">{it.label}</Link> : <span aria-current="page" className="truncate font-medium text-slate-700">{it.label}</span>}
           </li>
         ))}
       </ol>
@@ -70,9 +70,9 @@ export function Price({ price, original, verifiedAt, size = 'md' }: { price: num
   const pct = discountPercent(price, original, verifiedAt);
   return (
     <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-      <span className={`${size === 'lg' ? 'text-3xl' : 'text-xl'} font-bold text-slate-900`}>{p}</span>
+      <span className={`${size === 'lg' ? 'text-3xl' : 'text-lg sm:text-xl'} font-bold text-neutral-950`}>{p}</span>
       {pct !== null && <span className="text-sm text-slate-500 line-through">{formatPaise(original)}</span>}
-      {pct !== null && <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-xs font-semibold text-emerald-700">{pct}% off</span>}
+      {pct !== null && <span className="text-xs font-semibold text-emerald-700">{pct}% OFF</span>}
       {verifiedAt && <span className="w-full text-xs text-slate-500">Price checked {formatDate(verifiedAt)}</span>}
     </span>
   );
@@ -92,11 +92,11 @@ export function Pagination({ page, total, pageSize, onPage }: { page: number; to
 
 export function GridSkeleton({ count = 8 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-1 gap-4 min-[420px]:grid-cols-2 lg:grid-cols-4" aria-busy="true" aria-label="Loading">
+    <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4" aria-busy="true" aria-label="Loading">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="card overflow-hidden">
-          <div className="skeleton aspect-[4/3] rounded-none" />
-          <div className="space-y-3 p-4"><div className="skeleton h-3 w-1/3" /><div className="skeleton h-4 w-4/5" /><div className="skeleton h-6 w-1/3" /></div>
+        <div key={i}>
+          <div className="skeleton aspect-square rounded-2xl" />
+          <div className="space-y-3 px-1 pt-3"><div className="skeleton h-3 w-1/3" /><div className="skeleton h-4 w-4/5" /><div className="skeleton h-6 w-1/3" /></div>
         </div>
       ))}
     </div>
