@@ -5,7 +5,7 @@ import { api, ApiError } from '../lib/api';
 import { useApi, clearApiCache } from '../lib/useApi';
 import { AdminCard, AdminHeader, Checkbox, Select, TextArea, TextInput, useToast } from './ui';
 
-const SOCIALS = ['youtube', 'instagram', 'x', 'facebook', 'telegram'];
+const SOCIALS = ['youtube', 'instagram', 'threads', 'x', 'facebook', 'telegram'];
 
 export default function SettingsPage() {
   const { data } = useApi<Record<string, string>>('/api/admin/settings');
