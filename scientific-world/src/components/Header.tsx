@@ -1,8 +1,9 @@
-import { Link, NavLink, useLocation, useNavigate } from 'react-router';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link, NavLink, useLocation } from 'react-router';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GitCompareArrows, Heart, Menu, Search, X } from 'lucide-react';
 import { Logo } from './Logo';
+import { SearchBox } from './SearchBox';
 import { SocialLinks } from './SocialLinks';
 import { useIds } from '../lib/store';
 import { useSettings } from '../lib/settings';
@@ -19,8 +20,6 @@ const NAV = [
 export function Header() {
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [q, setQ] = useState('');
-  const nav = useNavigate();
   const loc = useLocation();
   const wl = useIds('sw_wishlist').length;
   const cmp = useIds('sw_compare').length;
@@ -34,12 +33,6 @@ export function Header() {
     document.body.style.overflow = open ? 'hidden' : '';
     return () => { document.body.style.overflow = ''; };
   }, [open]);
-
-  const submit = (e: FormEvent) => {
-    e.preventDefault();
-    const term = q.trim();
-    if (term) nav(`/search?q=${encodeURIComponent(term)}`);
-  };
 
   const iconBtn = 'relative grid h-11 w-11 place-items-center rounded-xl border border-ink-800 bg-ink-850 text-neutral-300 transition hover:border-neutral-500 hover:text-white';
   const badge = (n: number) => n > 0 && <span className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-cyan-glow px-1 text-[11px] font-bold text-ink-950">{n}</span>;
@@ -55,14 +48,8 @@ export function Header() {
           ))}
         </nav>
         <div className="flex-1" />
-        <form onSubmit={submit} role="search" className="hidden md:block">
-          <label htmlFor="hdr-search" className="sr-only">Search products</label>
-          <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
-            <input id="hdr-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products…"
-              className="h-11 w-56 rounded-xl border border-ink-800 bg-ink-850 pl-9 pr-3 text-sm text-white placeholder:text-neutral-500 focus:border-neutral-500 focus:outline-none xl:w-64" />
-          </div>
-        </form>
+        <SearchBox id="hdr-search" formClassName="hidden md:block" placeholder="Search products…" panelClassName="right-0 w-[22rem]" iconClassName="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+          inputClassName="h-11 w-56 rounded-xl border border-ink-800 bg-ink-850 pl-9 pr-3 text-sm text-white placeholder:text-neutral-500 focus:border-neutral-500 focus:outline-none xl:w-64" />
         <div className="flex items-center gap-1.5">
           <button type="button" className={`${iconBtn} md:hidden`} aria-label="Search" aria-expanded={searchOpen} onClick={() => setSearchOpen((s) => !s)}><Search className="h-[18px] w-[18px]" /></button>
           <Link to="/wishlist" className={`${iconBtn} hidden min-[360px]:grid`} aria-label={`Wishlist (${wl} saved)`}><Heart className="h-[18px] w-[18px]" />{badge(wl)}</Link>
@@ -71,11 +58,8 @@ export function Header() {
         </div>
       </div>
       {searchOpen && (
-        <form onSubmit={submit} role="search" className="container-sw pb-3 md:hidden">
-          <label htmlFor="m-search" className="sr-only">Search products</label>
-          <input ref={inputRef} id="m-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search products, brands, categories…"
-            className="h-12 w-full rounded-xl border border-ink-700 bg-ink-850 px-4 text-base text-white placeholder:text-neutral-500 focus:border-neutral-500 focus:outline-none" />
-        </form>
+        <SearchBox id="m-search" inputRef={inputRef} formClassName="container-sw pb-3 md:hidden" showIcon={false} placeholder="Search products, brands, categories…" onDone={() => setSearchOpen(false)}
+          inputClassName="h-12 w-full rounded-xl border border-ink-700 bg-ink-850 px-4 text-base text-white placeholder:text-neutral-500 focus:border-neutral-500 focus:outline-none" />
       )}
       {/* Rendered into <body>: the header's backdrop-blur would otherwise trap this fixed panel inside the 64px header. */}
       {open && createPortal(

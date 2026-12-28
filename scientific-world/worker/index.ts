@@ -1,6 +1,6 @@
 import type { Env } from './env';
 import { HttpError, errorResponse, withSecurityHeaders } from './lib/http';
-import { handlePublicApi } from './routes/public';
+import { clearSearchCache, handlePublicApi } from './routes/public';
 import { handleAdminApi } from './routes/admin';
 import { handleGo } from './routes/go';
 import { renderPage, robots, sitemap } from './routes/seo';
@@ -15,6 +15,8 @@ export default {
         const res = parts[0] === 'admin'
           ? await handleAdminApi(req, env, url, parts.slice(1))
           : await handlePublicApi(req, env, url, parts);
+        // Admin changes to products or categories should be searchable straight away.
+        if (parts[0] === 'admin' && req.method !== 'GET') clearSearchCache();
         return withSecurityHeaders(res);
       }
       if (path.startsWith('/go/')) return withSecurityHeaders(await handleGo(req, env, ctx, decodeURIComponent(path.slice(4)).replace(/\/$/, '')));

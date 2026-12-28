@@ -9,7 +9,7 @@ const CONFIG: Record<string, { title: string; subtitle: string; flag?: string; s
   trending: { title: 'Trending products', subtitle: 'What Scientific World readers are checking out.', flag: 'trending', sort: 'popular' },
   latest: { title: 'Latest products', subtitle: 'The newest additions to Scientific World.', sort: 'newest' },
   'editors-choice': { title: 'Editor’s choice', subtitle: 'Products our team recommends after research and comparison.', flag: 'editors_choice', sort: 'featured' },
-  search: { title: 'Search', subtitle: '' },
+  search: { title: 'Search', subtitle: '', sort: 'relevance' },
 };
 
 export default function Listing({ kind }: { kind: keyof typeof CONFIG }) {

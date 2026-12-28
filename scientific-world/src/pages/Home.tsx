@@ -1,6 +1,6 @@
-import { Link, useNavigate } from 'react-router';
-import { useState, type FormEvent } from 'react';
-import { ShieldCheck, Clock, BadgeIndianRupee, ArrowRight, Search } from 'lucide-react';
+import { Link } from 'react-router';
+import { ShieldCheck, Clock, BadgeIndianRupee, ArrowRight } from 'lucide-react';
+import { SearchBox } from '../components/SearchBox';
 import type { Category, HomeSectionData } from '../../shared/types';
 import { useApi } from '../lib/useApi';
 import { useMeta } from '../lib/meta';
@@ -14,9 +14,6 @@ const POPULAR = [['Telescopes', '/categories/science-space/telescopes'], ['Micro
 
 function Hero() {
   const s = useSettings();
-  const [q, setQ] = useState('');
-  const nav = useNavigate();
-  const submit = (e: FormEvent) => { e.preventDefault(); if (q.trim()) nav(`/search?q=${encodeURIComponent(q.trim())}`); };
   const title = s.hero_title || 'Explore. Discover. Upgrade.';
   const last = title.split(' ').pop();
   const rest = title.slice(0, title.length - (last?.length ?? 0));
@@ -27,15 +24,11 @@ function Hero() {
           <span className="chip border-neutral-200 bg-neutral-50 px-3 py-1.5 font-semibold tracking-[0.12em] text-neutral-600">PRODUCT DISCOVERY FOR INDIA</span>
           <h1 className="mt-5 text-[36px] font-semibold leading-[1.05] text-neutral-950 sm:text-5xl lg:text-[60px]">{rest}<span className="text-electric-600">{last}</span></h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-neutral-600 sm:text-lg">{s.hero_subtitle || 'Gadgets, AI tools, science kits and creator gear — handpicked, compared honestly, with prices in ₹.'}</p>
-          <form onSubmit={submit} role="search" className="mt-7 flex max-w-xl flex-col gap-2 sm:flex-row">
-            <label htmlFor="hero-q" className="sr-only">Search products</label>
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-400" aria-hidden="true" />
-              <input id="hero-q" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search telescopes, microphones, AI tools…"
-                className="h-[52px] w-full rounded-xl border border-neutral-300 bg-white pl-12 pr-4 text-base text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none" />
-            </div>
+          <SearchBox id="hero-q" formClassName="mt-7 flex max-w-xl flex-col gap-2 sm:flex-row" placeholder="Search telescopes, microphones, AI tools…"
+            iconClassName="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-neutral-400"
+            inputClassName="h-[52px] w-full rounded-xl border border-neutral-300 bg-white pl-12 pr-4 text-base text-neutral-900 placeholder:text-neutral-400 focus:border-neutral-900 focus:outline-none">
             <button type="submit" className="btn h-[52px] bg-neutral-950 px-6 text-base text-white hover:bg-neutral-800">Search</button>
-          </form>
+          </SearchBox>
           <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
             <span className="text-neutral-500">Popular:</span>
             {POPULAR.map(([l, to]) => <Link key={to} to={to} className="chip border-neutral-200 bg-neutral-50 px-3 py-1.5 text-[13px] text-neutral-700 hover:border-neutral-900 hover:text-neutral-950">{l}</Link>)}

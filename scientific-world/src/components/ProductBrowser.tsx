@@ -5,10 +5,11 @@ import type { Paged, ProductFacets, ProductSummary } from '../../shared/types';
 import { useApi } from '../lib/useApi';
 import { qs } from '../lib/api';
 import { ProductGrid } from './ProductCard';
+import { SearchBox } from './SearchBox';
 import { EmptyState, ErrorState, GridSkeleton, Pagination } from './ui';
 
 const SORTS = [
-  ['newest', 'Newest'], ['popular', 'Most popular'], ['price_asc', 'Price: low to high'], ['price_desc', 'Price: high to low'], ['featured', 'Featured first'],
+  ['relevance', 'Best match'], ['newest', 'Newest'], ['popular', 'Most popular'], ['price_asc', 'Price: low to high'], ['price_desc', 'Price: high to low'], ['featured', 'Featured first'],
 ] as const;
 
 interface Props { category?: string; subcategory?: string; flag?: string; defaultSort?: string; emptyTitle?: string; emptyMessage?: string; showSearch?: boolean }
@@ -22,7 +23,7 @@ export function ProductBrowser({ category, subcategory, flag, defaultSort = 'new
   const brands = get('brand').split(',').filter(Boolean);
   const merchants = get('merchant').split(',').filter(Boolean);
   const path = `/api/products${qs({ q: get('q'), category, subcategory, flag, brand: get('brand'), merchant: get('merchant'), min: get('min'), max: get('max'), sort, page, limit: 24, facets: 1 })}`;
-  const { data, error, loading, reload } = useApi<Paged<ProductSummary> & { facets: ProductFacets }>(path, { keepPrevious: true });
+  const { data, error, loading, reload } = useApi<Paged<ProductSummary> & { facets: ProductFacets; relaxed?: boolean; did_you_mean?: string | null }>(path, { keepPrevious: true });
 
   const update = (changes: Record<string, string | null>) => {
     const next = new URLSearchParams(sp);
@@ -93,11 +94,17 @@ export function ProductBrowser({ category, subcategory, flag, defaultSort = 'new
       <aside className="hidden lg:block" aria-label="Filters">{filters}</aside>
       <div className="min-w-0">
         {showSearch && (
-          <form className="mb-4 flex gap-2" role="search" onSubmit={(e) => { e.preventDefault(); update({ q: String(new FormData(e.currentTarget).get('q') || '').trim() || null }); }}>
-            <label htmlFor="sq" className="sr-only">Search</label>
-            <input id="sq" name="q" type="search" defaultValue={get('q')} key={get('q')} placeholder="Search products, brands, categories…" className="input" />
+          <SearchBox key={get('q')} id="sq" initialValue={get('q')} showIcon={false} formClassName="mb-4 flex gap-2" placeholder="Search products, brands, categories…" inputClassName="input">
             <button className="btn-primary">Search</button>
-          </form>
+          </SearchBox>
+        )}
+        {showSearch && data?.did_you_mean && (
+          <p className="mb-3 text-sm text-slate-600">
+            Did you mean <Link to={`/search?q=${encodeURIComponent(data.did_you_mean)}`} className="font-semibold text-electric-700 underline">{data.did_you_mean}</Link>?
+          </p>
+        )}
+        {showSearch && data?.relaxed && data.items.length > 0 && (
+          <p className="mb-3 text-sm text-slate-600">No exact match for every word, so these are the closest products.</p>
         )}
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <button type="button" className="btn-outline lg:hidden" onClick={() => setFiltersOpen(true)} aria-expanded={filtersOpen}>
@@ -106,7 +113,7 @@ export function ProductBrowser({ category, subcategory, flag, defaultSort = 'new
           <p className="mr-auto text-sm text-slate-600" aria-live="polite">{data ? `${data.total} product${data.total === 1 ? '' : 's'}` : ' '}</p>
           <label htmlFor="sort" className="sr-only">Sort by</label>
           <select id="sort" value={sort} onChange={(e) => update({ sort: e.target.value })} className="input w-auto min-w-0 pr-8">
-            {SORTS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+            {SORTS.filter(([v]) => v !== 'relevance' || get('q')).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
           </select>
         </div>
         {loading && !data && <GridSkeleton />}

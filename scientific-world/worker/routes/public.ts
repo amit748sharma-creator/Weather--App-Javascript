@@ -1,13 +1,14 @@
 import type { Env } from '../env';
 import type { HomeSectionData, ProductFacets } from '../../shared/types';
 import { HttpError, json, readJson } from '../lib/http';
-import { Validator, likeEscape } from '../lib/validate';
+import { Validator } from '../lib/validate';
 import { countRecent, ipKey, recordEvent } from '../lib/auth';
 import {
   ARTICLE_JOINS, ARTICLE_SUMMARY_COLS, PRODUCT_JOINS, PRODUCT_SUMMARY_COLS, type Row,
   toArticleSummary, toCategory, toProductDetail, toProductSummary, toSubcategory,
 } from '../lib/mappers';
 import { getAllSettings, homeSections, toPublicSettings } from '../lib/settings';
+import { didYouMean, indexDocs, normalize, searchDocs, wordMatch, queryTokens, type Indexed, type SearchDoc } from '../../shared/search';
 
 const PUBLIC_CACHE = 'public, max-age=60, s-maxage=60, stale-while-revalidate=300';
 const SLUG_RE = /^[a-z0-9][a-z0-9-]{0,119}$/;
@@ -41,6 +42,48 @@ export interface ProductQuery {
   q?: string; category?: string; subcategory?: string; brands?: string[]; merchants?: string[];
   minPaise?: number | null; maxPaise?: number | null; flag?: string; sort?: string; ids?: number[];
   page?: number; limit?: number; verifiedPriceOnly?: boolean; skipCount?: boolean;
+  searchIds?: number[];
+}
+
+// ---------------------------------------------------------------- search index
+// The whole published catalogue is small, so it is scored in memory. Each Worker
+// isolate keeps the index for a minute, which costs one D1 read per minute at most.
+let searchCache: { at: number; index: Indexed[]; cats: { name: string; slug: string; parent: string | null; words: string[] }[] } | null = null;
+const SEARCH_TTL_MS = 60_000;
+export function clearSearchCache() { searchCache = null; }
+
+async function getSearchIndex(env: Env) {
+  if (searchCache && Date.now() - searchCache.at < SEARCH_TTL_MS) return searchCache;
+  const [prods, extra, cats, subs] = await env.DB.batch([
+    env.DB.prepare(`SELECT p.id, p.name, p.brand, p.merchant, p.short_description, p.features_json, c.name AS cname, s.name AS sname
+      FROM products p ${PRODUCT_JOINS} WHERE p.status = 'published'`),
+    env.DB.prepare(`SELECT pc.product_id, c.name FROM product_categories pc JOIN categories c ON c.id = pc.category_id`),
+    env.DB.prepare(`SELECT name, slug FROM categories WHERE is_visible = 1`),
+    env.DB.prepare(`SELECT s.name, s.slug, c.slug AS cslug FROM subcategories s JOIN categories c ON c.id = s.category_id WHERE s.is_visible = 1 AND c.is_visible = 1`),
+  ]);
+  const extraByProduct = new Map<number, string[]>();
+  for (const r of extra.results as Row[]) extraByProduct.set(r.product_id, [...(extraByProduct.get(r.product_id) ?? []), r.name]);
+  const docs: SearchDoc[] = (prods.results as Row[]).map((r) => {
+    let features = '';
+    try { const f = JSON.parse(r.features_json || '[]'); if (Array.isArray(f)) features = f.filter((x) => typeof x === 'string').join(' '); } catch { /* ignore bad JSON */ }
+    return {
+      id: r.id, name: r.name || '', brand: r.brand || '', merchant: r.merchant || '',
+      category: [r.cname, r.sname, ...(extraByProduct.get(r.id) ?? [])].filter(Boolean).join(' '),
+      text: `${r.short_description || ''} ${features}`,
+    };
+  });
+  const catList = [
+    ...(cats.results as Row[]).map((r) => ({ name: r.name as string, slug: r.slug as string, parent: null as string | null })),
+    ...(subs.results as Row[]).map((r) => ({ name: r.name as string, slug: r.slug as string, parent: r.cslug as string })),
+  ].map((c) => ({ ...c, words: normalize(c.name).split(' ').filter(Boolean) }));
+  searchCache = { at: Date.now(), index: indexDocs(docs), cats: catList };
+  return searchCache;
+}
+
+async function runSearch(env: Env, q: string) {
+  const { index } = await getSearchIndex(env);
+  const res = searchDocs(index, q);
+  return { ...res, didYouMean: res.relaxed || !res.ids.length ? didYouMean(index, q) : null };
 }
 
 const FLAGS: Record<string, string> = { featured: 'is_featured', trending: 'is_trending', best_deal: 'is_best_deal', editors_choice: 'is_editors_choice' };
@@ -48,13 +91,9 @@ const FLAGS: Record<string, string> = { featured: 'is_featured', trending: 'is_t
 function buildWhere(q: ProductQuery, opts: { skipFacetFilters?: boolean } = {}) {
   const where = ["p.status = 'published'"];
   const binds: unknown[] = [];
-  if (q.q) {
-    const terms = q.q.trim().split(/\s+/).filter(Boolean).slice(0, 6);
-    for (const t of terms) {
-      where.push(`(p.name LIKE ? ESCAPE '\\' OR p.brand LIKE ? ESCAPE '\\' OR p.short_description LIKE ? ESCAPE '\\' OR p.merchant LIKE ? ESCAPE '\\' OR c.name LIKE ? ESCAPE '\\' OR s.name LIKE ? ESCAPE '\\')`);
-      const like = `%${likeEscape(t)}%`;
-      binds.push(like, like, like, like, like, like);
-    }
+  if (q.searchIds) {
+    where.push(q.searchIds.length ? `p.id IN (${q.searchIds.map(() => '?').join(',')})` : '0');
+    binds.push(...q.searchIds);
   }
   if (q.category) {
     where.push(`(c.slug = ? OR p.id IN (SELECT pc.product_id FROM product_categories pc JOIN categories c2 ON c2.id = pc.category_id WHERE c2.slug = ?))`);
@@ -85,15 +124,26 @@ const SORTS: Record<string, string> = {
 export async function queryProducts(env: Env, q: ProductQuery, withFacets = false) {
   const page = Math.max(1, Math.min(500, q.page ?? 1));
   const limit = Math.max(1, Math.min(48, q.limit ?? 24));
+  let search: Awaited<ReturnType<typeof runSearch>> | null = null;
+  if (q.q?.trim()) {
+    search = await runSearch(env, q.q);
+    q = { ...q, searchIds: search.ids.slice(0, 300) };
+  }
   const { sql, binds } = buildWhere(q);
-  const order = SORTS[q.sort ?? 'newest'] ?? SORTS.newest;
+  let order = SORTS[q.sort ?? 'newest'] ?? SORTS.newest;
+  const orderBinds: unknown[] = [];
+  if (q.sort === 'relevance' || (!SORTS[q.sort ?? ''] && search)) {
+    const ranked = (q.searchIds ?? []).slice(0, 100);
+    order = ranked.length ? `CASE p.id ${ranked.map(() => 'WHEN ? THEN ?').join(' ')} ELSE 999 END, p.created_at DESC` : SORTS.newest;
+    ranked.forEach((id, i) => orderBinds.push(id, i));
+  }
   const clickJoin = q.sort === 'popular'
     ? 'LEFT JOIN (SELECT product_id, COUNT(*) AS click_count FROM product_clicks GROUP BY product_id) k ON k.product_id = p.id'
     : '';
   const clickCol = q.sort === 'popular' ? ', COALESCE(k.click_count, 0) AS click_count' : '';
   const stmts = [
     env.DB.prepare(`SELECT ${PRODUCT_SUMMARY_COLS}${clickCol} FROM products p ${PRODUCT_JOINS} ${clickJoin} WHERE ${sql} ORDER BY ${order} LIMIT ? OFFSET ?`)
-      .bind(...binds, limit, (page - 1) * limit),
+      .bind(...binds, ...orderBinds, limit, (page - 1) * limit),
     env.DB.prepare(q.skipCount ? 'SELECT 0 AS n' : `SELECT COUNT(*) AS n FROM products p ${PRODUCT_JOINS} WHERE ${sql}`).bind(...(q.skipCount ? [] : binds)),
   ];
   if (withFacets) {
@@ -116,7 +166,10 @@ export async function queryProducts(env: Env, q: ProductQuery, withFacets = fals
       min_price_paise: pr?.mn ?? null, max_price_paise: pr?.mx ?? null,
     };
   }
-  return { items, total, page, page_size: limit, facets };
+  return {
+    items, total, page, page_size: limit, facets,
+    ...(search ? { relaxed: search.relaxed, did_you_mean: search.didYouMean } : {}),
+  };
 }
 
 function parseProductQuery(url: URL): ProductQuery {
@@ -207,6 +260,30 @@ export async function handlePublicApi(req: Request, env: Env, url: URL, parts: s
       return json({ category: cat, subcategory: sub }, { cache: PUBLIC_CACHE });
     }
     return json({ category: cat }, { cache: PUBLIC_CACHE });
+  }
+
+  if (method === 'GET' && resource === 'suggest') {
+    const q = (url.searchParams.get('q') || '').slice(0, 100);
+    if (q.trim().length < 2 || !queryTokens(q).length) return json({ products: [], categories: [], did_you_mean: null }, { cache: PUBLIC_CACHE });
+    const { cats } = await getSearchIndex(env);
+    const search = await runSearch(env, q);
+    const ids = search.relaxed ? [] : search.ids.slice(0, 6);
+    const rows = ids.length
+      ? (await env.DB.prepare(`SELECT p.id, p.slug, p.name, p.image_url, p.brand, c.name AS category_name FROM products p ${PRODUCT_JOINS}
+          WHERE p.status = 'published' AND p.id IN (${ids.map(() => '?').join(',')})`).bind(...ids).all()).results as Row[]
+      : [];
+    const byId = new Map(rows.map((r) => [r.id, r]));
+    const products = ids.map((id) => byId.get(id)).filter(Boolean).map((r) => ({
+      slug: r!.slug, name: r!.name, image_url: r!.image_url || '', brand: r!.brand || '', category_name: r!.category_name ?? null,
+    }));
+    const tokens = queryTokens(q);
+    const categories = cats
+      .map((c) => ({ c, score: tokens.reduce((sum, t) => sum + Math.max(0, ...c.words.map((w) => wordMatch(t, w))), 0) }))
+      .filter((x) => x.score >= tokens.length * 0.5)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 3)
+      .map(({ c }) => ({ name: c.name, url: c.parent ? `/categories/${c.parent}/${c.slug}` : `/categories/${c.slug}` }));
+    return json({ products, categories, did_you_mean: search.didYouMean }, { cache: PUBLIC_CACHE });
   }
 
   if (method === 'GET' && resource === 'products' && !slug) {
