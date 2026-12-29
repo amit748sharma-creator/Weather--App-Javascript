@@ -78,3 +78,11 @@ describe('synonyms while typing', () => {
     expect(ids('keyrin')).toEqual([3]);
   });
 });
+
+describe('no false matches', () => {
+  it('does not fuzz synonyms or short words', () => {
+    const idx = indexDocs([{ id: 9, name: 'Silicone Keychain', brand: '', merchant: '', category: 'Gifts', text: 'for car, bike and home keys' }]);
+    expect(searchDocs(idx, 'mics').ids).toEqual([]);
+    expect(searchDocs(idx, 'mike').ids).toEqual([]);
+  });
+});

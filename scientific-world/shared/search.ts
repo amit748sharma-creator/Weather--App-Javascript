@@ -103,14 +103,14 @@ export function editDistance(a: string, b: string, max = 2): number {
   return prev[n];
 }
 
-const allowedTypos = (len: number) => (len >= 8 ? 2 : len >= 4 ? 1 : 0);
+const allowedTypos = (len: number) => (len >= 8 ? 2 : len >= 5 ? 1 : 0);
 
 /** How well a query token matches one word of a document (0 = no match, 1 = exact). */
-export function wordMatch(t: string, w: string): number {
+export function wordMatch(t: string, w: string, fuzzy = true): number {
   if (w === t) return 1;
   if (w.startsWith(t)) return t.length >= 2 ? 0.85 : 0; // "micro" → "microphone"
   if (t.length >= 4 && w.includes(t)) return 0.6;        // "phone" → "smartphone"
-  const k = allowedTypos(t.length);
+  const k = fuzzy ? allowedTypos(t.length) : 0;
   if (!k) return 0;
   if (editDistance(t, w, k) <= k) return 0.7;            // "microphon", "keychian"
   // Typo inside a prefix: "micraphone" vs "microphone", "fifne" vs "fifine".
@@ -138,7 +138,7 @@ function tokenScore(t: string, d: Indexed): number {
   for (const v of variants(t)) {
     for (const [f, weight] of FIELDS) {
       for (const w of d.words[f]) {
-        const m = wordMatch(v, w);
+        const m = wordMatch(v, w, v === t); // typos only on what the user typed, not on synonyms
         if (m) best = Math.max(best, m * weight * (v === t ? 1 : 0.9));
       }
       // "key chain" typed for "keychain" or "power bank" for "powerbank".
